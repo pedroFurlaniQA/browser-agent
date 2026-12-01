@@ -1,0 +1,9 @@
+name: local-shipping-cost
+start_url: "{demo}/index.html"
+goal: Find out how much express shipping costs and report the price.
+expect:
+  url_contains: shipping.html
+  answer_contains: "12"
+script:
+  - click: Shipping
+  - done: Express shipping costs 12 euros.

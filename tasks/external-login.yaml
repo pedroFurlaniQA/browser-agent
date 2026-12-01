@@ -1,0 +1,8 @@
+# Example of a task on a public practice site. It needs an LLM and this host in ALLOWED_DOMAINS.
+# The credentials are the public demo ones that the practice page itself displays.
+name: external-login
+start_url: https://the-internet.herokuapp.com/login
+goal: Log in with username "tomsmith" and password "SuperSecretPassword!" and confirm you reached the secure area.
+expect:
+  url_contains: /secure
+  text_visible: You logged into a secure area!

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Products - Tessera Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Products</h1>
+  <p id="cart-count">Cart: 0 items</p>
+  <p id="cart-items">In cart: nothing yet</p>
+  <ul>
+    <li>USB-C Hub, 39 euros <button type="button" data-product="USB-C Hub" aria-label="Add USB-C Hub to cart">Add to cart</button></li>
+    <li>Mechanical Keyboard, 89 euros <button type="button" data-product="Mechanical Keyboard" aria-label="Add Mechanical Keyboard to cart">Add to cart</button></li>
+    <li>Laptop Stand, 45 euros <button type="button" data-product="Laptop Stand" aria-label="Add Laptop Stand to cart">Add to cart</button></li>
+  </ul>
+  <p><a href="index.html">Home</a></p>
+  <script>
+    const cart = [];
+    document.querySelectorAll('button[data-product]').forEach((button) => {
+      button.addEventListener('click', () => {
+        cart.push(button.dataset.product);
+        const noun = cart.length === 1 ? 'item' : 'items';
+        document.getElementById('cart-count').textContent = 'Cart: ' + cart.length + ' ' + noun;
+        document.getElementById('cart-items').textContent = 'In cart: ' + cart.join(', ');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Account - Tessera Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Your account</h1>
+  <p id="welcome"></p>
+  <button id="logout" type="button">Log out</button>
+  <p><a href="index.html">Home</a></p>
+  <script>
+    const user = sessionStorage.getItem('user');
+    if (!user) {
+      location.href = 'login.html';
+    } else {
+      document.getElementById('welcome').textContent = 'Welcome, ' + user + '. You are logged in.';
+    }
+    document.getElementById('logout').addEventListener('click', () => {
+      sessionStorage.removeItem('user');
+      location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

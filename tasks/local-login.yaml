@@ -1,0 +1,15 @@
+# "{demo}" is replaced with the address of the bundled demo site, which the runner serves locally.
+# `expect` is checked against the real page, independently of the agent's own `done` claim.
+# `script` is the known-good path, replayed by --scripted when no LLM is available.
+name: local-login
+start_url: "{demo}/index.html"
+goal: Log in to the store with username "demo" and password "demo-password", then confirm you are logged in.
+expect:
+  url_contains: secure.html
+  text_visible: You are logged in
+script:
+  - click: Log in
+  - type: {field: Username, text: demo}
+  - type: {field: Password, text: demo-password}
+  - click: Log in
+  - done: Logged in; the account page shows the welcome message.

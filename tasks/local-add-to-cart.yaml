@@ -1,0 +1,10 @@
+name: local-add-to-cart
+start_url: "{demo}/index.html"
+goal: Add the Mechanical Keyboard to the cart, and nothing else.
+expect:
+  text_visible: "In cart: Mechanical Keyboard"
+  text_absent: "Cart: 2 items"
+script:
+  - click: Products
+  - click: Add Mechanical Keyboard to cart
+  - done: The Mechanical Keyboard is in the cart.
