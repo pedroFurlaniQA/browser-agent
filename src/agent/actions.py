@@ -7,7 +7,10 @@ SCHEMA: dict[str, tuple[str, ...]] = {
     "navigate": ("url",),
     "click": ("ref",),
     "type": ("ref", "text"),
+    "select": ("ref", "option"),
+    "press": ("key",),
     "scroll": ("direction",),
+    "back": (),
     "done": ("success", "reason"),
 }
 

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Contact - Tessera Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Contact us</h1>
+  <form id="contact">
+    <label for="name">Your name</label>
+    <input id="name" name="name" type="text" autocomplete="off">
+    <label for="topic">Topic</label>
+    <select id="topic" name="topic">
+      <option value="">Choose a topic</option>
+      <option value="orders">Orders</option>
+      <option value="returns">Returns</option>
+      <option value="other">Something else</option>
+    </select>
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="4"></textarea>
+    <button type="submit">Send message</button>
+  </form>
+  <p id="error" class="error" role="alert"></p>
+  <p id="confirmation"></p>
+  <p><a href="index.html">Home</a></p>
+  <script>
+    document.getElementById('contact').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const topic = document.getElementById('topic');
+      const message = document.getElementById('message').value.trim();
+      const error = document.getElementById('error');
+      if (!name || !topic.value || !message) {
+        error.textContent = 'Please fill in your name, a topic and a message.';
+        return;
+      }
+      error.textContent = '';
+      const label = topic.selectedOptions[0].text;
+      document.getElementById('confirmation').textContent =
+        'Thanks, ' + name + '. We received your message about ' + label + '.';
+      event.target.hidden = true;
+    });
+  </script>
+</body>
+</html>

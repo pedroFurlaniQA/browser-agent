@@ -128,3 +128,53 @@ def test_check_expectations():
 def test_shipped_tasks_are_well_formed(path):
     task = load_task(path)
     assert task.name == path.stem and task.goal and task.expect
+
+
+class ChangingBrowser(FakeBrowser):
+    """Every action changes the page, like adding items to a cart."""
+
+    def observe(self) -> str:
+        return OBSERVATION + f"\nCart: {len(self.executed)} items"
+
+
+def test_repeating_an_action_that_changes_the_page_is_not_a_loop():
+    result = run("g", ChangingBrowser(), replay(act(action="click", ref=1)), max_steps=5)
+    assert result.stop == "max_steps"
+
+
+def test_on_step_reports_every_step():
+    seen = []
+    run("g", FakeBrowser(), replay(act(action="click", ref=1), act(action="done", success=True, reason="ok")),
+        on_step=lambda number, step: seen.append((number, step.result)))
+    assert seen == [(1, "ok"), (2, "finished")]
+
+
+def test_scripted_policy_supports_select_press_and_back():
+    observation = OBSERVATION.replace("Page text", '[4] select "Topic" value="" options=["Orders"]\nPage text')
+    policy = ScriptedPolicy([{"select": {"field": "Topic", "option": "Orders"}}, {"press": "Enter"}, {"back": True}])
+    assert json.loads(policy("g", observation, [])) == {"action": "select", "ref": 4, "option": "Orders"}
+    assert json.loads(policy("g", observation, [object()])) == {"action": "press", "key": "Enter"}
+    assert json.loads(policy("g", observation, [object(), object()])) == {"action": "back"}
+
+
+def test_expectations_accept_lists_and_answers_ignore_case():
+    expect = {"text_visible": ["Thanks", "Returns"], "answer_contains": "EXPRESS"}
+    assert check_expectations(expect, url="u", text="Thanks, about Returns", answer="express is 12") == []
+    assert len(check_expectations(expect, url="u", text="Thanks", answer="no")) == 2
+
+
+def test_a_task_without_expectations_is_rejected(tmp_path):
+    path = tmp_path / "t.yaml"
+    path.write_text("name: t\nstart_url: https://x/\ngoal: g\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="at least one expectation"):
+        load_task(path)
+
+
+def test_llm_history_is_bounded():
+    from agent.actions import parse_action
+    from agent.loop import Step
+
+    steps = [Step("", parse_action(act(action="scroll", direction="down")), "scrolled down")] * 30
+    _, user = LLMPolicy.messages("g", OBSERVATION, steps)
+    assert "(10 earlier steps omitted)" in user["content"]
+    assert user["content"].count("scrolled down") == 20

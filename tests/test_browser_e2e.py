@@ -31,7 +31,7 @@ def demo():
 def browser(demo):
     try:
         opened = Browser(("127.0.0.1",)).__enter__()
-    except Exception as exc:  # Chromium not installed
+    except Exception as exc:  # noqa: BLE001 - Chromium not installed
         pytest.skip(f"could not launch Chromium (run `playwright install chromium`): {exc}")
     try:
         yield opened
@@ -100,3 +100,42 @@ def test_stale_ref_is_an_error_not_a_crash(browser, demo):
     browser.goto(f"{demo}/index.html")
     browser.observe()
     assert browser.execute(action(action="click", ref=99)).startswith("error: no element with ref 99")
+
+
+def test_select_picks_a_dropdown_option_and_the_observation_shows_it(browser, demo):
+    browser.goto(f"{demo}/contact.html")
+    observation = browser.observe()
+    assert 'select "Topic" value="Choose a topic" options=["Choose a topic", "Orders", "Returns"' in observation
+    topic = ref_of(observation, "Topic")
+    assert browser.execute(action(action="select", ref=topic, option="returns")) == f"selected 'Returns' in ref {topic}"
+    assert 'value="Returns"' in browser.observe()
+    missing = browser.execute(action(action="select", ref=topic, option="Refunds"))
+    assert missing.startswith(f"error: ref {topic} has no option 'Refunds'")
+    name = ref_of(browser.observe(), "Your name")
+    assert browser.execute(action(action="select", ref=name, option="x")) == f"error: ref {name} is not a dropdown"
+
+
+def test_press_enter_submits_a_form(browser, demo):
+    browser.goto(f"{demo}/login.html")
+    observation = browser.observe()
+    browser.execute(action(action="type", ref=ref_of(observation, "Username"), text="demo"))
+    browser.execute(action(action="type", ref=ref_of(observation, "Password"), text="demo-password"))
+    browser.execute(action(action="press", key="Enter"))
+    browser.page.wait_for_url("**/secure.html")
+    assert "You are logged in" in browser.text()
+
+
+def test_back_returns_to_the_previous_page(browser, demo):
+    browser.goto(f"{demo}/index.html")
+    browser.execute(action(action="click", ref=ref_of(browser.observe(), "Shipping")))
+    assert browser.url.endswith("/shipping.html")
+    assert browser.execute(action(action="back")) == f"went back to {demo}/index.html"
+
+
+def test_run_writes_a_json_report(tmp_path):
+    task = load_task(TASKS_DIR / "local-shipping-cost.yaml")
+    run_task(task, ScriptedPolicy(task.script), SETTINGS, shots_dir=tmp_path)
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is True and report["task"] == "local-shipping-cost"
+    assert report["steps"][0]["action"]["action"] == "click"
+    assert len(list(tmp_path.glob("step-*.png"))) == 2  # the start, and after the one click

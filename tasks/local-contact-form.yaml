@@ -1,0 +1,18 @@
+# A form with a dropdown and a text area. Expectations may be lists: every entry must hold.
+name: local-contact-form
+start_url: "{demo}/index.html"
+goal: >-
+  Send the store a message through the contact form. Your name is Ana, the topic is Returns,
+  and the message is "My order arrived damaged."
+expect:
+  text_visible:
+    - Thanks, Ana.
+    - your message about Returns
+  text_absent: Please fill in
+script:
+  - click: Contact
+  - type: {field: Your name, text: Ana}
+  - select: {field: Topic, option: Returns}
+  - type: {field: Message, text: My order arrived damaged.}
+  - click: Send message
+  - done: The message was sent and the page confirmed it.

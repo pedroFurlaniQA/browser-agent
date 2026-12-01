@@ -1,8 +1,6 @@
 """Safety rails that do not depend on the browser or the LLM."""
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from urllib.parse import urlparse
-
-from .actions import Action
 
 
 def is_allowed(url: str, allowed_domains: Sequence[str]) -> bool:
@@ -14,9 +12,14 @@ def is_allowed(url: str, allowed_domains: Sequence[str]) -> bool:
     return any(host == d or host.endswith("." + d) for d in allowed_domains)
 
 
-def is_stuck(history: Sequence[Action], window: int = 3) -> bool:
-    """True if the last `window` actions are identical, i.e. the agent is looping."""
+def is_stuck(history: Sequence[Hashable], window: int = 3) -> bool:
+    """True if the last `window` entries are identical, i.e. the agent is looping.
+
+    The loop passes (page fingerprint, action) pairs, so repeating an action only counts
+    when the page also looked the same each time: clicking "Add to cart" three times while
+    the cart changes is progress, clicking a dead button three times is not.
+    """
     if window < 2 or len(history) < window:
         return False
     tail = history[-window:]
-    return all(a == tail[0] for a in tail)
+    return all(entry == tail[0] for entry in tail)

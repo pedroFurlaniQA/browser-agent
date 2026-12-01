@@ -1,6 +1,6 @@
 [project]
 name = "browser-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "Goal-driven browser agent: observe, decide, act, verify, with Playwright and an LLM"
 requires-python = ">=3.11"
 dependencies = [
@@ -9,6 +9,9 @@ dependencies = [
     "python-dotenv",
     "pyyaml",
 ]
+
+[project.scripts]
+browser-agent = "agent.__main__:main"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
